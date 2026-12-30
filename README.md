@@ -89,6 +89,14 @@ Contributions, bug reports, and feature requests are welcome!
 
 This is an unofficial community project and is not affiliated with, endorsed by, or sponsored by Google. Because it interacts with the Google Flow web UI, changes to the site's layout or menus may require selector updates.
 
+## Author
+
+**Habibulla Sonet**
+
+- [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/habibullasonet/)
+- [![X](https://img.shields.io/badge/X-000000?style=flat&logo=x&logoColor=white)](https://x.com/HabibullaSonet)
+- [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/HabibullaSonet)
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
