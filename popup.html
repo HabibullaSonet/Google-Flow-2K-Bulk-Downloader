@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flow 2K Downloader</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Flow 2K Downloader</h1>
+
+    <div class="field">
+      <label for="targetImages">Target Images</label>
+      <input id="targetImages" type="number" min="1" max="500" value="50" />
+    </div>
+
+    <div class="field">
+      <label for="delayMs">Delay After Download (ms)</label>
+      <input id="delayMs" type="number" min="500" max="30000" step="500" value="8000" />
+    </div>
+
+    <div class="field">
+      <label for="historyLimit">History Check Limit</label>
+      <input id="historyLimit" type="number" min="10" max="1000" value="60" />
+    </div>
+
+    <div class="field">
+      <label for="reportWaitSec">Report Wait After Finish (sec)</label>
+      <input id="reportWaitSec" type="number" min="0" max="120" value="20" />
+    </div>
+
+    <div class="field checkbox-field">
+      <label for="waitForComplete">Wait for 1 complete before next (Safe)</label>
+      <input id="waitForComplete" type="checkbox" />
+    </div>
+
+    <div class="field checkbox-field">
+      <label for="skipExisting">Skip already downloaded files</label>
+      <input id="skipExisting" type="checkbox" checked />
+    </div>
+
+    <div class="actions">
+      <button id="startBtn" class="btn primary">Start Download</button>
+      <button id="stopBtn" class="btn danger" disabled>Stop</button>
+    </div>
+
+    <div class="status-box">
+      <div class="stats">
+        <span>Downloaded: <strong id="downloadedCount">0</strong>/<span id="targetCount">50</span></span>
+        <span>Skipped: <strong id="skippedCount">0</strong></span>
+        <span>Missing: <strong id="missingCount">0</strong></span>
+      </div>
+      <div id="statusText" class="status-text">Idle</div>
+      <div id="missingList" class="missing-list" style="display:none;"></div>
+      <div id="retryActions" class="retry-actions" style="display:none;">
+        <button id="retryBtn" class="btn warning">Retry 2K (0)</button>
+        <button id="retry1KBtn" class="btn secondary">1K Retry (0)</button>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

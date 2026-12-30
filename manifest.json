@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Google Flow 2K Downloader",
+  "version": "1.0.0",
+  "description": "Reliable 2K upscaled image downloader for Google Flow with real download tracking and auto-retry.",
+  "permissions": [
+    "downloads",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Flow 2K Downloader"
+  }
+}
