@@ -449,6 +449,36 @@
     return false;
   });
 
+  async function waitForInFlightDownloads(maxWaitMs, targetKeys, isStopped, label = 'in-flight downloads') {
+    const keySet = new Set(targetKeys || []);
+    const deadline = Date.now() + Math.max(0, maxWaitMs);
+    let lastShownSec = -1;
+
+    while (true) {
+      const res = await sendMessage({ type: 'GET_UNCOMPLETED_DOWNLOADS' });
+      const uncompleted = Array.isArray(res?.uncompleted) ? res.uncompleted : [];
+      const pendingCount = Array.isArray(targetKeys)
+        ? uncompleted.filter((k) => keySet.has(k)).length
+        : uncompleted.length;
+
+      // Finish immediately if all downloads are done, stopped, or wait window expired
+      if (pendingCount === 0 || isStopped() || Date.now() >= deadline) {
+        return res;
+      }
+
+      const leftSec = Math.max(1, Math.ceil((deadline - Date.now()) / 1000));
+      if (leftSec !== lastShownSec) {
+        lastShownSec = leftSec;
+        updateStatus({
+          running: true,
+          statusText: `Waiting up to ${leftSec}s for ${pendingCount} ${label}...`
+        });
+      }
+
+      await sleep(Math.min(500, Math.max(50, deadline - Date.now())));
+    }
+  }
+
   async function scanGallery(historyLimit) {
     const runId = Date.now();
     currentRunId = runId;
@@ -834,13 +864,12 @@
     let unmatchedCompleted = 0;
 
     if (!CONFIG.WAIT_FOR_COMPLETE && !isStopped()) {
-      if (CONFIG.REPORT_WAIT_MS > 0) {
-        const waitSec = Math.round(CONFIG.REPORT_WAIT_MS / 1000);
-        updateStatus({ statusText: `Waiting ${waitSec}s for in-flight downloads before report...` });
-        await sleep(CONFIG.REPORT_WAIT_MS);
-      }
-
-      const uncompRes = await sendMessage({ type: 'GET_UNCOMPLETED_DOWNLOADS' });
+      const uncompRes = await waitForInFlightDownloads(
+        CONFIG.REPORT_WAIT_MS,
+        Array.from(triggeredItems.keys()),
+        isStopped,
+        'in-flight download(s)'
+      );
       const missingKeysFromBg = Array.isArray(uncompRes?.uncompleted) ? uncompRes.uncompleted : [];
       unmatchedCompleted = uncompRes?.unmatchedCompleted || 0;
 
@@ -1026,11 +1055,12 @@
 
     if (!waitForComplete && !isStopped()) {
       const waitMs = Math.max(0, reportWaitSec) * 1000;
-      if (waitMs > 0) {
-        updateStatus({ statusText: `Waiting ${reportWaitSec}s for retry downloads to finish...` });
-        await sleep(waitMs);
-      }
-      const afterRes = await sendMessage({ type: 'GET_UNCOMPLETED_DOWNLOADS' });
+      const afterRes = await waitForInFlightDownloads(
+        waitMs,
+        Array.from(attemptedItems.keys()),
+        isStopped,
+        'retry download(s)'
+      );
       if (Array.isArray(afterRes?.uncompleted)) {
         const remSet = new Set(afterRes.uncompleted);
         for (const [key, item] of attemptedItems.entries()) {
