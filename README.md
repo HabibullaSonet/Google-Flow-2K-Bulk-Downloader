@@ -47,7 +47,7 @@ A lightweight, open-source Chrome extension (Manifest V3) for bulk downloading *
 | --- | --- | --- | --- |
 | **Auto detect all images** | `On` | Checkbox | Automatically scrolls the entire gallery and processes all detected unique images (disables the manual Target Images limit). |
 | **Target Images** | `50` | `1` – `500` | Maximum number of cards to process when Auto detect is turned off. |
-| **Delay After Download (sec)** | `8` | `0` – `60` | Wait time between cards (supports `0.5s` steps). |
+| **Delay After Download (sec)** | `8` | `0` – `60` | Wait time between cards in Timer Mode (`0.5s` steps). Disabled in Safe Mode (uses a built-in `1s` cooldown). |
 | **History Check Limit** | `60` | `10` – `1000` | Number of recent completed Chrome downloads checked when skipping duplicates or scanning. |
 | **Report Wait After Finish (sec)** | `20` | `0` – `120` | Extra wait time in Timer Mode for in-flight downloads before generating the missing report (disabled in Safe Mode). |
 | **Wait for 1 complete before next (Safe)** | `On` | Checkbox | Enables Safe Mode (tracks each file to completion before continuing). Recommended for 100% accurate tracking. |

@@ -20,6 +20,7 @@ const retryActionsEl = document.getElementById('retryActions');
 const autoDetectInput = document.getElementById('autoDetect');
 const targetFieldEl = document.getElementById('targetField');
 const targetInput = document.getElementById('targetImages');
+const delayFieldEl = document.getElementById('delayField');
 const delayInput = document.getElementById('delaySec');
 const historyLimitInput = document.getElementById('historyLimit');
 const reportWaitFieldEl = document.getElementById('reportWaitField');
@@ -56,9 +57,13 @@ function syncTargetFieldState() {
   }
 }
 
-function syncReportWaitFieldState() {
+function syncSafeModeFields() {
   const isSafe = waitForCompleteInput.checked;
+  delayInput.disabled = isSafe;
   reportWaitInput.disabled = isSafe;
+  if (delayFieldEl) {
+    delayFieldEl.classList.toggle('disabled', isSafe);
+  }
   if (reportWaitFieldEl) {
     reportWaitFieldEl.classList.toggle('disabled', isSafe);
   }
@@ -92,7 +97,7 @@ function applySettingsToForm(settings) {
   waitForCompleteInput.checked = Boolean(merged.waitForComplete);
   skipExistingInput.checked = merged.skipExisting !== false;
   syncTargetFieldState();
-  syncReportWaitFieldState();
+  syncSafeModeFields();
 }
 
 function saveSettings() {
@@ -208,7 +213,7 @@ autoDetectInput.addEventListener('change', () => {
   checkbox.addEventListener('change', () => {
     if (!settingsLoaded) return;
     if (checkbox === waitForCompleteInput) {
-      syncReportWaitFieldState();
+      syncSafeModeFields();
     }
     saveSettings();
   });

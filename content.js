@@ -810,7 +810,8 @@
             });
           }
           if (!isStopped()) {
-            await sleep(CONFIG.DELAY_BETWEEN_CARDS_MS);
+            const afterDelayMs = CONFIG.WAIT_FOR_COMPLETE ? 1000 : CONFIG.DELAY_BETWEEN_CARDS_MS;
+            await sleep(afterDelayMs);
           }
         } catch (err) {
           console.log('[Flow 2K Ext] Card failed:', err.message);
@@ -1012,7 +1013,8 @@
         });
 
         if (!isStopped()) {
-          await sleep(delayMs);
+          const afterDelayMs = waitForComplete ? 1000 : delayMs;
+          await sleep(afterDelayMs);
         }
       } catch (err) {
         console.log('[Flow 2K Ext] Retry failed:', err.message);
