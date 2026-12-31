@@ -4,7 +4,7 @@ const SESSION_KEY = 'flow2k_session';
 const DEFAULT_SETTINGS = {
   autoDetect: true,
   targetImages: 50,
-  delayMs: 8000,
+  delaySec: 8,
   historyLimit: 60,
   reportWaitSec: 20,
   waitForComplete: true,
@@ -20,8 +20,9 @@ const retryActionsEl = document.getElementById('retryActions');
 const autoDetectInput = document.getElementById('autoDetect');
 const targetFieldEl = document.getElementById('targetField');
 const targetInput = document.getElementById('targetImages');
-const delayInput = document.getElementById('delayMs');
+const delayInput = document.getElementById('delaySec');
 const historyLimitInput = document.getElementById('historyLimit');
+const reportWaitFieldEl = document.getElementById('reportWaitField');
 const reportWaitInput = document.getElementById('reportWaitSec');
 const waitForCompleteInput = document.getElementById('waitForComplete');
 const skipExistingInput = document.getElementById('skipExisting');
@@ -41,6 +42,12 @@ function clampInt(raw, fallback, min, max) {
   return Math.min(max, Math.max(min, n));
 }
 
+function clampFloat(raw, fallback, min, max) {
+  const n = parseFloat(raw);
+  if (Number.isNaN(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n * 2) / 2));
+}
+
 function syncTargetFieldState() {
   const isAuto = autoDetectInput.checked;
   targetInput.disabled = isAuto;
@@ -49,11 +56,21 @@ function syncTargetFieldState() {
   }
 }
 
+function syncReportWaitFieldState() {
+  const isSafe = waitForCompleteInput.checked;
+  reportWaitInput.disabled = isSafe;
+  if (reportWaitFieldEl) {
+    reportWaitFieldEl.classList.toggle('disabled', isSafe);
+  }
+}
+
 function readSettingsFromForm() {
+  const delaySec = clampFloat(delayInput.value, DEFAULT_SETTINGS.delaySec, 0, 60);
   return {
     autoDetect: autoDetectInput.checked,
     targetImages: clampInt(targetInput.value, DEFAULT_SETTINGS.targetImages, 1, 500),
-    delayMs: clampInt(delayInput.value, DEFAULT_SETTINGS.delayMs, 500, 30000),
+    delaySec,
+    delayMs: Math.round(delaySec * 1000),
     historyLimit: clampInt(historyLimitInput.value, DEFAULT_SETTINGS.historyLimit, 10, 1000),
     reportWaitSec: clampInt(reportWaitInput.value, DEFAULT_SETTINGS.reportWaitSec, 0, 120),
     waitForComplete: waitForCompleteInput.checked,
@@ -63,14 +80,19 @@ function readSettingsFromForm() {
 
 function applySettingsToForm(settings) {
   const merged = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  // Backwards-compatible migration from old delayMs-only settings
+  if (settings && settings.delaySec == null && typeof settings.delayMs === 'number') {
+    merged.delaySec = clampFloat(settings.delayMs / 1000, DEFAULT_SETTINGS.delaySec, 0, 60);
+  }
   autoDetectInput.checked = Boolean(merged.autoDetect);
   targetInput.value = merged.targetImages;
-  delayInput.value = merged.delayMs;
+  delayInput.value = merged.delaySec;
   historyLimitInput.value = merged.historyLimit;
   reportWaitInput.value = merged.reportWaitSec;
   waitForCompleteInput.checked = Boolean(merged.waitForComplete);
   skipExistingInput.checked = merged.skipExisting !== false;
   syncTargetFieldState();
+  syncReportWaitFieldState();
 }
 
 function saveSettings() {
@@ -185,6 +207,9 @@ autoDetectInput.addEventListener('change', () => {
 [waitForCompleteInput, skipExistingInput].forEach((checkbox) => {
   checkbox.addEventListener('change', () => {
     if (!settingsLoaded) return;
+    if (checkbox === waitForCompleteInput) {
+      syncReportWaitFieldState();
+    }
     saveSettings();
   });
 });
