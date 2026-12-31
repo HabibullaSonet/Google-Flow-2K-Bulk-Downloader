@@ -7,6 +7,7 @@ A lightweight, open-source Chrome extension (Manifest V3) for bulk downloading *
 
 ## Features
 
+- **Smart Scan & Review** — Click **Scan** before downloading to count all unique images in the gallery and compare them against the latest `History Check Limit` active downloads on disk. If some are already downloaded, **Retry 2K** / **1K Retry** appear immediately for only the missing items.
 - **Bulk 2K Downloading** — Automatically scrolls through the Google Flow gallery, opens each card's menu, and triggers the **2K Upscaled** download option.
 - **Two Download Modes**
   - **Timer Mode (default):** Triggers downloads with a configurable delay between cards and tracks completed files by matching filenames.
@@ -44,11 +45,12 @@ A lightweight, open-source Chrome extension (Manifest V3) for bulk downloading *
 
 | Setting | Default | Range | Description |
 | --- | --- | --- | --- |
-| **Target Images** | `50` | `1` – `500` | Maximum number of cards to process in one run. |
+| **Auto detect all images** | `On` | Checkbox | Automatically scrolls the entire gallery and processes all detected unique images (disables the manual Target Images limit). |
+| **Target Images** | `50` | `1` – `500` | Maximum number of cards to process when Auto detect is turned off. |
 | **Delay After Download (ms)** | `8000` | `500` – `30000` | Wait time between triggering each card. |
 | **History Check Limit** | `60` | `10` – `1000` | Number of recent completed Chrome downloads checked when skipping duplicates. |
 | **Report Wait After Finish (sec)** | `20` | `0` – `120` | Extra wait time in Timer Mode for in-flight downloads before generating the missing report. |
-| **Wait for 1 complete before next (Safe)** | `Off` | Checkbox | Enables Safe Mode (tracks each file to completion before continuing). |
+| **Wait for 1 complete before next (Safe)** | `On` | Checkbox | Enables Safe Mode (tracks each file to completion before continuing). Recommended for 100% accurate tracking. |
 | **Skip already downloaded files** | `On` | Checkbox | Skips items that match both Chrome download history and stored keys. |
 
 ## Permissions Used

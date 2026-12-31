@@ -9,7 +9,15 @@
   <div class="container">
     <h1>Flow 2K Downloader</h1>
 
-    <div class="field">
+    <div class="field checkbox-field">
+      <label for="autoDetect">Auto detect all images</label>
+      <div class="inline-controls">
+        <button id="scanBtn" class="btn-mini secondary" type="button" title="Scan gallery to count all images">Scan</button>
+        <input id="autoDetect" type="checkbox" checked />
+      </div>
+    </div>
+
+    <div class="field" id="targetField">
       <label for="targetImages">Target Images</label>
       <input id="targetImages" type="number" min="1" max="500" value="50" />
     </div>
@@ -31,7 +39,7 @@
 
     <div class="field checkbox-field">
       <label for="waitForComplete">Wait for 1 complete before next (Safe)</label>
-      <input id="waitForComplete" type="checkbox" />
+      <input id="waitForComplete" type="checkbox" checked />
     </div>
 
     <div class="field checkbox-field">
